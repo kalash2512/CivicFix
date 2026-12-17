@@ -1,0 +1,27 @@
+<%- include('../partials/user-search', { action: '/admin/citizens' }) %>
+<div class="card">
+  <% if (!items.length) { %><%- include('../partials/empty', { icon: 'users', text: 'No citizens found.' }) %><% } else { %>
+  <div class="table-responsive"><table class="table table-hover align-middle mb-0">
+    <thead><tr><th>Name</th><th>Contact</th><th>Complaints</th><th>Joined</th><th>State</th><th class="text-end">Actions</th></tr></thead>
+    <tbody>
+      <% items.forEach((u) => { %>
+        <tr>
+          <td><a href="/admin/citizens/<%= u._id %>"><%= u.name %></a></td>
+          <td><%= u.email %><div class="small text-muted"><%= u.phone %></div></td>
+          <td><%= u.totalComplaints %> <span class="small text-muted">(<%= u.openComplaints %> open)</span></td>
+          <td><%= formatDate(u.createdAt) %></td>
+          <td><span class="badge text-bg-<%= u.isActive ? 'success' : 'secondary' %>"><%= u.isActive ? 'Active' : 'Inactive' %></span></td>
+          <td class="text-end text-nowrap">
+            <a class="btn btn-sm btn-outline-primary" href="/admin/citizens/<%= u._id %>">View</a>
+            <form class="d-inline" action="/admin/citizens/<%= u._id %>/toggle" method="post" data-confirm="<%= u.isActive ? 'Deactivate' : 'Activate' %> this account?">
+              <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+              <button class="btn btn-sm btn-outline-<%= u.isActive ? 'danger' : 'success' %>" type="submit"><%= u.isActive ? 'Deactivate' : 'Activate' %></button>
+            </form>
+          </td>
+        </tr>
+      <% }) %>
+    </tbody>
+  </table></div>
+  <% } %>
+</div>
+<%- include('../partials/pagination') %>

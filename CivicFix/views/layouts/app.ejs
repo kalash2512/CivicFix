@@ -1,0 +1,41 @@
+<!doctype html>
+<html lang="en">
+<head><%- include('../partials/head') %></head>
+<body class="app-body" data-poll="1" data-unread="<%= unread %>">
+<a class="visually-hidden-focusable" href="#main">Skip to content</a>
+<%- include('../partials/sidebar') %>
+<div class="app-main">
+  <header class="topbar">
+    <button class="btn btn-link d-lg-none text-primary-dark" type="button" data-bs-toggle="offcanvas" data-bs-target="#sidebar" aria-label="Open menu"><i class="fa-solid fa-bars fa-lg"></i></button>
+    <h1 class="topbar-title"><%= title %></h1>
+    <div class="ms-auto d-flex align-items-center gap-2">
+      <a class="btn btn-light position-relative" href="/notifications" aria-label="Notifications">
+        <i class="fa-solid fa-bell"></i>
+        <span class="position-absolute top-0 start-100 translate-middle badge rounded-pill bg-danger" id="notif-count" <%= unread ? '' : 'hidden' %>><%= unread > 99 ? '99+' : unread %></span>
+      </a>
+      <div class="dropdown">
+        <button class="btn btn-light dropdown-toggle" data-bs-toggle="dropdown" aria-expanded="false">
+          <i class="fa-solid fa-circle-user me-1"></i><span class="d-none d-sm-inline"><%= currentUser.name %></span>
+        </button>
+        <ul class="dropdown-menu dropdown-menu-end shadow">
+          <li><span class="dropdown-item-text small text-muted text-capitalize"><%= currentUser.role %> account</span></li>
+          <li><a class="dropdown-item" href="/profile"><i class="fa-solid fa-user-gear fa-fw me-2"></i>My profile</a></li>
+          <li><hr class="dropdown-divider"></li>
+          <li>
+            <form action="/auth/logout" method="post">
+              <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+              <button class="dropdown-item text-danger" type="submit"><i class="fa-solid fa-right-from-bracket fa-fw me-2"></i>Log out</button>
+            </form>
+          </li>
+        </ul>
+      </div>
+    </div>
+  </header>
+  <main id="main" class="content">
+    <%- body %>
+  </main>
+  <footer class="app-footer">CivicFix · Smart Public Issue Reporting and Resolution Platform</footer>
+</div>
+<%- include('../partials/foot') %>
+</body>
+</html>

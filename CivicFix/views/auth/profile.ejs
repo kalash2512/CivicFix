@@ -1,0 +1,33 @@
+<%- include('../partials/form-errors') %>
+<div class="row g-3">
+  <div class="col-lg-6">
+    <div class="card h-100"><div class="card-header">Profile details</div><div class="card-body">
+      <form action="/profile" method="post">
+        <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+        <div class="mb-3"><label class="form-label" for="name">Full name</label>
+          <input class="form-control" id="name" name="name" value="<%= old.name || currentUser.name %>" required></div>
+        <div class="mb-3"><label class="form-label" for="email">Email</label>
+          <input class="form-control" id="email" value="<%= currentUser.email %>" disabled></div>
+        <div class="mb-3"><label class="form-label" for="phone">Phone</label>
+          <input class="form-control" id="phone" name="phone" value="<%= old.phone ?? currentUser.phone %>"></div>
+        <div class="mb-3"><label class="form-label" for="address">Address</label>
+          <textarea class="form-control" id="address" name="address" rows="2" maxlength="250"><%= old.address ?? currentUser.address %></textarea></div>
+        <button class="btn btn-primary" type="submit">Save profile</button>
+      </form>
+    </div></div>
+  </div>
+  <div class="col-lg-6">
+    <div class="card h-100"><div class="card-header">Change password</div><div class="card-body">
+      <form action="/profile/password" method="post">
+        <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+        <div class="mb-3"><label class="form-label" for="currentPassword">Current password</label>
+          <input class="form-control" type="password" id="currentPassword" name="currentPassword" required autocomplete="current-password"></div>
+        <div class="mb-3"><label class="form-label" for="newPassword">New password</label>
+          <input class="form-control" type="password" id="newPassword" name="newPassword" required minlength="8" autocomplete="new-password"></div>
+        <div class="mb-3"><label class="form-label" for="confirmPassword">Confirm new password</label>
+          <input class="form-control" type="password" id="confirmPassword" name="confirmPassword" required autocomplete="new-password"></div>
+        <button class="btn btn-primary" type="submit">Change password</button>
+      </form>
+    </div></div>
+  </div>
+</div>

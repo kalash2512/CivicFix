@@ -1,0 +1,52 @@
+<div class="row g-3 mb-3 row-cols-2 row-cols-md-3 row-cols-xl-5">
+  <% [['primary', 'file-lines', status.total, 'Total complaints', '/admin/complaints'],
+      ['secondary', 'paper-plane', status.counts.Submitted, 'Submitted', '/admin/complaints?status=Submitted'],
+      ['info', 'magnifying-glass', status.counts['Under Review'], 'Under Review', '/admin/complaints?status=Under+Review'],
+      ['primary', 'user-check', status.counts.Assigned, 'Assigned', '/admin/complaints?status=Assigned'],
+      ['warning', 'screwdriver-wrench', status.counts['In Progress'], 'In Progress', '/admin/complaints?status=In+Progress'],
+      ['success', 'circle-check', status.counts.Resolved, 'Resolved', '/admin/complaints?status=Resolved'],
+      ['secondary', 'ban', status.counts.Rejected, 'Rejected', '/admin/complaints?status=Rejected'],
+      ['danger', 'triangle-exclamation', overdueCount, 'Overdue', '/admin/overdue'],
+      ['info', 'users', citizens, 'Total citizens', '/admin/citizens'],
+      ['primary', 'user-shield', staffCount, 'Total staff', '/admin/staff']].forEach(([tone, icon, value, label, href]) => { %>
+    <div class="col"><%- include('../partials/stat', { tone, icon, value, label, href }) %></div>
+  <% }) %>
+</div>
+
+<% if (duplicateCount) { %>
+  <div class="alert alert-warning">
+    <div class="d-flex justify-content-between flex-wrap gap-2"><strong><i class="fa-solid fa-clone me-1"></i><%= duplicateCount %> possible duplicate<%= duplicateCount === 1 ? '' : 's' %> awaiting review</strong><a href="/admin/duplicates">Review all</a></div>
+    <ul class="mb-0 mt-1"><% duplicates.forEach((d) => { %><li><a href="/admin/complaints/<%= d._id %>"><%= d.complaintId %>: <%= d.title %></a></li><% }) %></ul>
+  </div>
+<% } %>
+
+<div class="row g-3 mb-3">
+  <div class="col-xl-8"><div class="card h-100"><div class="card-header">Monthly complaint trends</div><div class="card-body"><div class="chart-box"><canvas data-chart="trend" role="img" aria-label="Monthly complaints submitted and resolved"></canvas></div></div></div></div>
+  <div class="col-xl-4"><div class="card h-100"><div class="card-header">Status distribution</div><div class="card-body"><div class="chart-box"><canvas data-chart="status" role="img" aria-label="Complaints by status"></canvas></div></div></div></div>
+  <div class="col-lg-6"><div class="card h-100"><div class="card-header">Category-wise distribution</div><div class="card-body"><div class="chart-box chart-tall"><canvas data-chart="category" role="img" aria-label="Complaints by category"></canvas></div></div></div></div>
+  <div class="col-lg-6"><div class="card h-100"><div class="card-header">Area-wise complaints (top 8)</div><div class="card-body"><div class="chart-box chart-tall"><canvas data-chart="area" role="img" aria-label="Complaints by area"></canvas></div></div></div></div>
+  <div class="col-lg-6"><div class="card h-100"><div class="card-header d-flex justify-content-between"><span>Average resolution time</span><strong><%= times.averageHours === null ? 'No resolved complaints yet' : formatDuration(times.averageHours * 3600000) + ' overall' %></strong></div><div class="card-body"><div class="chart-box"><canvas data-chart="resolution" role="img" aria-label="Average days to resolve by category"></canvas></div></div></div></div>
+  <div class="col-lg-6"><div class="card h-100"><div class="card-header">Staff performance overview</div><div class="card-body"><div class="chart-box"><canvas data-chart="performance" role="img" aria-label="Resolved, pending and overdue per staff member"></canvas></div></div></div></div>
+</div>
+
+<script type="application/json" id="chart-data"><%- json({
+  trend: { type: 'line', labels: trend.labels, datasets: [{ label: 'Submitted', data: trend.submitted }, { label: 'Resolved', data: trend.resolved }] },
+  status: { type: 'doughnut', labels: STATUSES, data: STATUSES.map((s) => status.counts[s]) },
+  category: { type: 'hbar', labels: categories.map((x) => x.label), data: categories.map((x) => x.count), label: 'Complaints' },
+  area: { type: 'hbar', labels: areas.map((x) => x.label), data: areas.map((x) => x.count), label: 'Complaints' },
+  resolution: { type: 'bar', labels: times.byCategory.map((x) => x.label), data: times.byCategory.map((x) => x.days), label: 'Average days' },
+  performance: { type: 'bar', labels: staff.map((s) => s.name), datasets: [{ label: 'Resolved', data: staff.map((s) => s.resolved) }, { label: 'Pending', data: staff.map((s) => s.pending) }, { label: 'Overdue', data: staff.map((s) => s.overdue) }] }
+}) %></script>
+
+<div class="card mb-3">
+  <div class="card-header d-flex justify-content-between"><span>Recent complaints</span><a href="/admin/complaints">View all</a></div>
+  <%- include('../partials/complaint-table', { items: recent, linkBase: '/admin/complaints/', showStaff: true, showDuplicate: true }) %>
+</div>
+<div class="card mb-3">
+  <div class="card-header d-flex justify-content-between"><span>Overdue complaints</span><a href="/admin/overdue">View all</a></div>
+  <%- include('../partials/complaint-table', { items: overdue, linkBase: '/admin/complaints/', showStaff: true, emptyText: 'Nothing is overdue.' }) %>
+</div>
+<div class="card">
+  <div class="card-header d-flex justify-content-between"><span>Staff workload overview</span><a href="/admin/workload">Details</a></div>
+  <%- include('../partials/workload') %>
+</div>

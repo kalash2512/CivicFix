@@ -1,0 +1,114 @@
+<section class="hero">
+  <div class="container">
+    <div class="row align-items-center gy-5 gx-lg-5">
+      <div class="col-lg-7">
+        <span class="hero-pill"><i class="fa-solid fa-location-dot me-2"></i>Civic issue reporting, start to finish</span>
+        <h1>See a problem in your city?<br>Report it. Track it. Get it fixed.</h1>
+        <p class="lead">CivicFix connects citizens with municipal authorities and maintenance teams, so a pothole, a dark streetlight or a leaking pipe never disappears into a phone queue again.</p>
+        <div class="d-flex flex-wrap gap-3">
+          <% if (currentUser) { %>
+            <a class="btn btn-light btn-lg" href="<%= homeFor(currentUser) %>">Open my dashboard</a>
+          <% } else { %>
+            <a class="btn btn-secondary-accent btn-lg" href="/auth/register"><i class="fa-solid fa-user-plus me-2"></i>Register and report</a>
+            <a class="btn btn-outline-light btn-lg" href="/auth/login">Log in</a>
+          <% } %>
+        </div>
+      </div>
+      <div class="col-lg-5">
+        <div class="hero-card">
+          <h2 class="h6 text-uppercase text-muted">Live from the platform</h2>
+          <div class="hero-stat"><span><%= stats.total %></span> complaints reported</div>
+          <div class="hero-stat"><span><%= stats.inProgress %></span> with maintenance teams</div>
+          <div class="hero-stat"><span><%= stats.resolved %></span> resolved</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="section">
+  <div class="container">
+    <div class="row g-4">
+      <div class="col-md-6">
+        <h2>About the project</h2>
+        <p>CivicFix is a web platform where residents file geo-tagged complaints with photographs, administrators route them to maintenance staff, and everyone involved sees the same status history.</p>
+      </div>
+      <div class="col-md-6">
+        <h2>The problem</h2>
+        <p>Complaints made by phone or paper are hard to follow up. Locations are vague, the same fault is reported many times, deadlines are invisible and citizens rarely learn what happened.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="section section-white" id="how">
+  <div class="container">
+    <h2 class="text-center">How CivicFix works</h2>
+    <p class="text-center text-muted mb-4">Every complaint follows one visible path.</p>
+    <ol class="lifecycle">
+      <% [['paper-plane', 'Submitted', 'You file the report.'], ['magnifying-glass', 'Under Review', 'An administrator checks it.'],
+          ['user-check', 'Assigned', 'A staff member takes ownership.'], ['screwdriver-wrench', 'In Progress', 'Work happens on site.'],
+          ['circle-check', 'Resolved', 'Proof and notes are shared.']].forEach(([icon, name, text]) => { %>
+        <li><span><i class="fa-solid fa-<%= icon %>"></i></span><strong><%= name %></strong><small><%= text %></small></li>
+      <% }) %>
+    </ol>
+    <h3 class="h5 mt-5 mb-3">Reporting a complaint takes four steps</h3>
+    <div class="row g-3">
+      <% [['1', 'Describe', 'Give a title, a description, a category and how urgent it is.'],
+          ['2', 'Pin the spot', 'Search the map, tap the location or use your device position.'],
+          ['3', 'Add photos', 'Attach up to three photographs as evidence.'],
+          ['4', 'Submit and track', 'Get a complaint ID and in-app updates.']].forEach(([n, t, d]) => { %>
+        <div class="col-sm-6 col-lg-3"><div class="card h-100"><div class="card-body"><div class="step-number"><%= n %></div><h4 class="h6"><%= t %></h4><p class="mb-0 text-muted small"><%= d %></p></div></div></div>
+      <% }) %>
+    </div>
+  </div>
+</section>
+
+<section class="section" id="features">
+  <div class="container">
+    <h2 class="text-center mb-4">Key features</h2>
+    <div class="row g-3">
+      <% [['map-location-dot', 'Interactive maps', 'Real coordinates on OpenStreetMap for every report.'],
+          ['clone', 'Duplicate detection', 'Rules compare category, distance, age and title wording.'],
+          ['stopwatch', 'Resolution deadlines', 'Targets by urgency, with overdue cases highlighted.'],
+          ['thumbs-up', 'Community upvotes', 'One vote per person shows what matters most.'],
+          ['bell', 'Notifications', 'In-app alerts at each step of the process.'],
+          ['chart-pie', 'Analytics', 'Category, area, trend and staff performance charts.']].forEach(([icon, t, d]) => { %>
+        <div class="col-md-6 col-lg-4"><div class="card h-100 feature-card"><div class="card-body"><i class="fa-solid fa-<%= icon %>"></i><h3 class="h5"><%= t %></h3><p class="mb-0 text-muted"><%= d %></p></div></div></div>
+      <% }) %>
+    </div>
+  </div>
+</section>
+
+<section class="section section-white" id="benefits">
+  <div class="container">
+    <div class="row g-4">
+      <div class="col-md-6">
+        <h2 class="h3">Benefits for citizens</h2>
+        <ul class="check-list">
+          <li>Report from any phone or computer at any time.</li>
+          <li>Follow each complaint with a full status history.</li>
+          <li>Support existing reports instead of repeating them.</li>
+          <li>See resolution notes and photographs.</li>
+        </ul>
+      </div>
+      <div class="col-md-6">
+        <h2 class="h3">Benefits for authorities</h2>
+        <ul class="check-list">
+          <li>One queue with exact locations and evidence.</li>
+          <li>Clear ownership and balanced staff workload.</li>
+          <li>Early warning on overdue and duplicate reports.</li>
+          <li>Data for planning, with CSV export.</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="section text-center">
+  <div class="container">
+    <h2>Help keep your neighbourhood working</h2>
+    <a class="btn btn-primary btn-lg me-2" href="/auth/register">Create a citizen account</a>
+    <a class="btn btn-outline-primary btn-lg" href="/auth/login">Staff and admin login</a>
+  </div>
+</section>

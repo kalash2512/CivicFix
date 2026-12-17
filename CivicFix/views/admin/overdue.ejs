@@ -1,0 +1,3 @@
+<p class="text-muted">Open complaints past their deadline, the oldest deadline first. Resolved, rejected and withdrawn complaints are excluded.</p>
+<div class="card"><%- include('../partials/complaint-table', { items, linkBase: '/admin/complaints/', showStaff: true, emptyText: 'Nothing is overdue.' }) %></div>
+<%- include('../partials/pagination') %>

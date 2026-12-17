@@ -1,0 +1,29 @@
+<div class="btn-group mb-3">
+  <% ['pending', 'confirmed', 'dismissed'].forEach((r) => { %>
+    <a class="btn btn-<%= review === r ? '' : 'outline-' %>primary text-capitalize" href="/admin/duplicates?review=<%= r %>"><%= r %></a>
+  <% }) %>
+</div>
+<p class="text-muted">Flags come from fixed rules: same category, within 100 metres, within 30 days and a similar title. Nothing is deleted automatically.</p>
+<div class="card">
+  <% if (!items.length) { %>
+    <%- include('../partials/empty', { icon: 'clone', text: `No ${review} duplicate flags.` }) %>
+  <% } else { %>
+    <ul class="list-group list-group-flush">
+      <% items.forEach((c) => { %>
+        <li class="list-group-item">
+          <div class="d-flex flex-wrap justify-content-between gap-2">
+            <div><a class="fw-semibold" href="/admin/complaints/<%= c._id %>"><%= c.complaintId %>: <%= c.title %></a>
+              <div class="small text-muted"><%= c.area %> · <%= formatDateTime(c.createdAt) %></div></div>
+            <a class="btn btn-sm btn-outline-primary align-self-start" href="/admin/complaints/<%= c._id %>">Review</a>
+          </div>
+          <ul class="small mb-0 mt-1">
+            <% c.duplicate.matches.forEach((m) => { if (m.complaint) { %>
+              <li>Matches <a href="/admin/complaints/<%= m.complaint._id %>"><%= m.complaint.complaintId %></a> “<%= m.complaint.title %>” · <%= m.distanceMeters %> m · <%= Math.round(m.similarity * 100) %>% similar</li>
+            <% } }) %>
+          </ul>
+        </li>
+      <% }) %>
+    </ul>
+  <% } %>
+</div>
+<%- include('../partials/pagination') %>

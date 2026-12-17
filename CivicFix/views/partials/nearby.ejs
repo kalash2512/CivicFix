@@ -1,0 +1,12 @@
+<div class="card mb-3">
+  <div class="card-header">Other reports within 500 m</div>
+  <ul class="list-group list-group-flush">
+    <% if (!nearby.length) { %><li class="list-group-item text-muted">No other public reports nearby.</li><% } %>
+    <% nearby.forEach((n) => { %>
+      <li class="list-group-item">
+        <% if (linkBase) { %><a href="<%= linkBase %><%= n._id %>"><%= n.title %></a><% } else { %><%= n.title %><% } %>
+        <div class="small text-muted"><%= Math.round(n.distance) %> m away · <%= n.status %></div>
+      </li>
+    <% }) %>
+  </ul>
+</div>

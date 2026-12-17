@@ -1,0 +1,11 @@
+<form class="card card-body filter-bar mb-3" method="get" action="<%= action %>">
+  <div class="row g-2">
+    <div class="col-md-6"><input class="form-control" name="q" value="<%= query.q || '' %>" placeholder="Name, email or phone" aria-label="Search"></div>
+    <div class="col-md-3"><select class="form-select" name="state" aria-label="Account state">
+      <option value="">All accounts</option>
+      <option value="active" <%= query.state === 'active' ? 'selected' : '' %>>Active</option>
+      <option value="inactive" <%= query.state === 'inactive' ? 'selected' : '' %>>Inactive</option>
+    </select></div>
+    <div class="col-md-3 d-flex gap-2"><button class="btn btn-primary" type="submit">Search</button><a class="btn btn-outline-secondary" href="<%= action %>">Reset</a></div>
+  </div>
+</form>

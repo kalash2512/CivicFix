@@ -1,0 +1,35 @@
+<%- include('../partials/filters', { action: '/complaints', categories }) %>
+<div class="card mb-3"><div class="card-body p-2">
+  <div class="map" data-map="markers" data-source="markers" data-link="/complaints/" data-default-lat="<%= mapDefaults.lat %>" data-default-lng="<%= mapDefaults.lng %>"></div>
+  <script type="application/json" id="markers"><%- json(markers) %></script>
+</div></div>
+<% if (!items.length) { %>
+  <div class="card"><%- include('../partials/empty', { icon: 'earth-asia', text: 'No public complaints match your search.' }) %></div>
+<% } %>
+<div class="row g-3">
+  <% items.forEach((c) => { const mine = String(c.user) === String(currentUser._id); const has = voted.has(String(c._id)); %>
+    <div class="col-md-6 col-xl-4">
+      <article class="card h-100 complaint-card">
+        <% if (c.images.length) { %>
+          <img class="card-img-top" src="/media/<%= c._id %>/<%= c.images[0] %>" alt="Photograph for <%= c.title %>" loading="lazy">
+        <% } else { %><div class="card-img-placeholder"><i class="fa-regular fa-image"></i><span>No photograph</span></div><% } %>
+        <div class="card-body d-flex flex-column">
+          <div class="d-flex gap-2 flex-wrap mb-2"><span class="badge-status <%= statusClass(c.status) %>"><%= c.status %></span><span class="badge-urgency <%= urgencyClass(c.urgency) %>"><%= c.urgency %></span></div>
+          <h2 class="h6"><a href="/complaints/<%= c._id %>"><%= c.title %></a></h2>
+          <p class="small text-muted mb-2"><i class="fa-solid fa-tag me-1"></i><%= c.category ? c.category.name : '' %> · <i class="fa-solid fa-location-dot me-1"></i><%= c.area %><br><%= c.complaintId %> · <%= formatDate(c.createdAt) %></p>
+          <div class="mt-auto d-flex justify-content-between align-items-center">
+            <% if (mine) { %>
+              <span class="small text-muted"><i class="fa-solid fa-thumbs-up me-1"></i><%= c.voteCount %> · your report</span>
+            <% } else { %>
+              <button type="button" class="btn btn-sm vote-btn <%= has ? 'btn-primary' : 'btn-outline-primary' %>" data-id="<%= c._id %>" data-voted="<%= has %>" aria-pressed="<%= has %>">
+                <i class="fa-solid fa-thumbs-up me-1"></i><span class="vote-label"><%= has ? 'Upvoted' : 'Upvote' %></span> (<span class="vote-count"><%= c.voteCount %></span>)
+              </button>
+            <% } %>
+            <a class="btn btn-sm btn-light" href="/complaints/<%= c._id %>">Details</a>
+          </div>
+        </div>
+      </article>
+    </div>
+  <% }) %>
+</div>
+<%- include('../partials/pagination') %>

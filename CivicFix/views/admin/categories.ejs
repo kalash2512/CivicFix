@@ -1,0 +1,40 @@
+<%- include('../partials/form-errors') %>
+<div class="card mb-3"><div class="card-header">Add a category</div><div class="card-body">
+  <form action="/admin/categories" method="post" class="row g-2">
+    <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+    <div class="col-md-3"><input class="form-control" name="name" placeholder="Name" required minlength="3" maxlength="60" aria-label="Category name"></div>
+    <div class="col-md-7"><input class="form-control" name="description" placeholder="Description" maxlength="300" aria-label="Category description"></div>
+    <div class="col-md-2"><button class="btn btn-primary w-100" type="submit"><i class="fa-solid fa-plus me-1"></i>Add</button></div>
+  </form>
+</div></div>
+<div class="card">
+  <% if (!items.length) { %><%- include('../partials/empty', { icon: 'tags', text: 'No categories yet. Add the first one above.' }) %><% } %>
+  <ul class="list-group list-group-flush">
+    <% items.forEach((cat) => { %>
+      <li class="list-group-item">
+        <div class="row g-2 align-items-center">
+          <form action="/admin/categories/<%= cat._id %>" method="post" class="col-xl-8 row g-2 m-0">
+            <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+            <div class="col-md-4"><input class="form-control" name="name" value="<%= cat.name %>" required minlength="3" maxlength="60" aria-label="Name"></div>
+            <div class="col-md-6"><input class="form-control" name="description" value="<%= cat.description %>" maxlength="300" aria-label="Description"></div>
+            <div class="col-md-2"><button class="btn btn-outline-primary w-100" type="submit">Save</button></div>
+          </form>
+          <div class="col-xl-4 d-flex flex-wrap align-items-center justify-content-xl-end gap-2">
+            <span class="small text-muted"><%= cat.complaintCount %> complaint<%= cat.complaintCount === 1 ? '' : 's' %></span>
+            <span class="badge text-bg-<%= cat.isActive ? 'success' : 'secondary' %>"><%= cat.isActive ? 'Active' : 'Inactive' %></span>
+            <form action="/admin/categories/<%= cat._id %>/toggle" method="post">
+              <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+              <button class="btn btn-sm btn-outline-secondary" type="submit"><%= cat.isActive ? 'Deactivate' : 'Activate' %></button>
+            </form>
+            <% if (!cat.complaintCount) { %>
+              <form action="/admin/categories/<%= cat._id %>/delete" method="post" data-confirm="Delete this unused category?">
+                <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+                <button class="btn btn-sm btn-outline-danger" type="submit">Delete</button>
+              </form>
+            <% } %>
+          </div>
+        </div>
+      </li>
+    <% }) %>
+  </ul>
+</div>

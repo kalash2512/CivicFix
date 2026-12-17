@@ -1,0 +1,29 @@
+<div class="row g-3 mb-3">
+  <div class="col-6 col-xl"><%- include('../partials/stat', { tone: 'primary', icon: 'clipboard-list', value: performance.total, label: 'Total assigned', href: '/staff/complaints' }) %></div>
+  <div class="col-6 col-xl"><%- include('../partials/stat', { tone: 'warning', icon: 'hourglass-half', value: performance.assigned, label: 'Pending tasks', href: '/staff/complaints?view=pending' }) %></div>
+  <div class="col-6 col-xl"><%- include('../partials/stat', { tone: 'info', icon: 'screwdriver-wrench', value: performance.inProgress, label: 'In progress', href: '/staff/complaints?view=in-progress' }) %></div>
+  <div class="col-6 col-xl"><%- include('../partials/stat', { tone: 'success', icon: 'circle-check', value: performance.resolved, label: 'Completed', href: '/staff/complaints?view=completed' }) %></div>
+  <div class="col-6 col-xl"><%- include('../partials/stat', { tone: 'danger', icon: 'triangle-exclamation', value: performance.overdue, label: 'Overdue', href: '/staff/complaints?view=overdue' }) %></div>
+</div>
+<div class="card mb-3">
+  <div class="card-header">Priority task list (most urgent first)</div>
+  <%- include('../partials/complaint-table', { items: tasks, linkBase: '/staff/complaints/', emptyText: 'No open tasks. Well done!' }) %>
+</div>
+<div class="row g-3">
+  <div class="col-lg-4"><div class="card h-100"><div class="card-header">Open tasks by urgency</div><div class="card-body">
+    <div class="chart-box"><canvas data-chart="urgency" role="img" aria-label="Open tasks by urgency"></canvas></div>
+  </div></div></div>
+  <div class="col-lg-4"><div class="card h-100"><div class="card-header">My performance</div><ul class="list-group list-group-flush">
+    <li class="list-group-item d-flex justify-content-between"><span>Average resolution time</span><strong><%= performance.averageDays === null ? '—' : performance.averageDays + ' days' %></strong></li>
+    <li class="list-group-item d-flex justify-content-between"><span>Resolved on time</span><strong><%= performance.onTimeRate === null ? '—' : performance.onTimeRate + '%' %></strong></li>
+    <li class="list-group-item d-flex justify-content-between"><span>Open tasks</span><strong><%= performance.pending %></strong></li>
+    <li class="list-group-item d-flex justify-content-between"><span>Completed tasks</span><strong><%= performance.resolved %></strong></li>
+  </ul></div></div>
+  <div class="col-lg-4"><div class="card h-100"><div class="card-header">Recently assigned</div><ul class="list-group list-group-flush">
+    <% if (!recent.length) { %><li class="list-group-item text-muted">Nothing assigned yet.</li><% } %>
+    <% recent.forEach((c) => { %>
+      <li class="list-group-item"><a href="/staff/complaints/<%= c._id %>"><%= c.title %></a><div class="small text-muted"><%= c.status %> · assigned <%= formatDate(c.assignedAt) %></div></li>
+    <% }) %>
+  </ul></div></div>
+</div>
+<script type="application/json" id="chart-data"><%- json({ urgency: { type: 'bar', labels: URGENCIES, data: urgency, label: 'Open tasks' } }) %></script>

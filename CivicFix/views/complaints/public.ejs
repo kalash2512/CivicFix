@@ -1,0 +1,35 @@
+<% const c = complaint; const has = hasVoted; %>
+<div class="row g-3">
+  <div class="col-xl-8">
+    <div class="card mb-3"><div class="card-body">
+      <div class="d-flex flex-wrap gap-2 mb-2"><%- include('../partials/badges', { c }) %><span class="badge-urgency <%= urgencyClass(c.urgency) %>"><%= c.urgency %></span></div>
+      <h2 class="h4"><%= c.title %></h2>
+      <div class="text-muted small mb-3"><%= c.complaintId %> · <%= c.category.name %> · reported <%= formatDateTime(c.createdAt) %></div>
+      <p class="pre-line"><%= c.description %></p>
+      <% if (!isOwner) { %>
+        <button type="button" class="btn vote-btn <%= has ? 'btn-primary' : 'btn-outline-primary' %>" data-id="<%= c._id %>" data-voted="<%= has %>" aria-pressed="<%= has %>">
+          <i class="fa-solid fa-thumbs-up me-1"></i><span class="vote-label"><%= has ? 'Upvoted' : 'Upvote' %></span> (<span class="vote-count"><%= c.voteCount %></span>)
+        </button>
+      <% } else { %>
+        <a class="btn btn-outline-primary" href="/citizen/complaints/<%= c._id %>">This is your complaint: open full view</a>
+      <% } %>
+    </div></div>
+    <% [['Photographs', c.images], ['Resolution photographs', c.resolutionEvidence]].forEach(([label, list]) => { if (list.length) { %>
+      <div class="card mb-3"><div class="card-header"><%= label %></div><div class="card-body photo-grid">
+        <% list.forEach((img, i) => { %><a href="/media/<%= c._id %>/<%= img %>" target="_blank" rel="noopener"><img src="/media/<%= c._id %>/<%= img %>" alt="<%= label %> <%= i + 1 %>"></a><% }) %>
+      </div></div>
+    <% } }) %>
+    <div class="card"><div class="card-header">Status timeline</div><div class="card-body">
+      <ol class="timeline">
+        <% history.forEach((h) => { %><li><span class="badge-status <%= statusClass(h.newStatus) %>"><%= h.newStatus %></span> <small class="text-muted"><%= formatDateTime(h.timestamp) %></small></li><% }) %>
+      </ol>
+    </div></div>
+  </div>
+  <div class="col-xl-4">
+    <div class="card mb-3"><div class="card-header">Location</div><div class="card-body">
+      <div class="map" data-map="point" data-lat="<%= c.latitude %>" data-lng="<%= c.longitude %>"></div>
+      <p class="mt-2 mb-0"><%= c.address %><br><small class="text-muted"><%= c.area %> · <%= c.latitude.toFixed(5) %>, <%= c.longitude.toFixed(5) %></small></p>
+    </div></div>
+    <%- include('../partials/nearby', { nearby, linkBase: '/complaints/' }) %>
+  </div>
+</div>

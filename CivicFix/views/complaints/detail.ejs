@@ -1,0 +1,171 @@
+<%
+  const c = complaint;
+  const role = currentUser.role;
+  const withdrawn = c.withdrawal.isWithdrawn;
+  const open = OPEN_STATUSES.includes(c.status) && !withdrawn;
+  const base = `/${role}/complaints/${c._id}`;
+  const nextStatus = c.status === 'Assigned' ? 'In Progress' : c.status === 'In Progress' ? 'Resolved' : null;
+%>
+<%- include('../partials/form-errors') %>
+
+<% if (role === 'admin' && c.duplicate && c.duplicate.matches.length) { %>
+  <div class="alert alert-<%= c.duplicate.reviewStatus === 'dismissed' ? 'secondary' : 'warning' %>" role="alert">
+    <h2 class="h6"><i class="fa-solid fa-clone me-1"></i>Possible duplicate · review: <%= c.duplicate.reviewStatus %></h2>
+    <ul class="mb-2">
+      <% c.duplicate.matches.forEach((m) => { if (m.complaint) { %>
+        <li><a href="/admin/complaints/<%= m.complaint._id %>"><%= m.complaint.complaintId %>: <%= m.complaint.title %></a>
+          (<%= m.distanceMeters %> m away, title similarity <%= Math.round(m.similarity * 100) %>%, <%= m.complaint.status %>)</li>
+      <% } }) %>
+    </ul>
+    <% if (c.duplicate.reviewStatus === 'pending') { %>
+      <form action="<%= base %>/duplicate" method="post" class="d-flex gap-2 flex-wrap">
+        <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+        <button class="btn btn-sm btn-warning" name="decision" value="confirmed" type="submit">Confirm duplicate</button>
+        <button class="btn btn-sm btn-outline-secondary" name="decision" value="dismissed" type="submit">Not a duplicate</button>
+      </form>
+    <% } %>
+  </div>
+<% } %>
+
+<div class="row g-3">
+  <div class="col-xl-8">
+    <div class="card mb-3"><div class="card-body">
+      <div class="d-flex flex-wrap gap-2 mb-2"><%- include('../partials/badges', { c }) %><span class="badge-urgency <%= urgencyClass(c.urgency) %>"><%= c.urgency %></span></div>
+      <h2 class="h4"><%= c.title %></h2>
+      <p class="pre-line"><%= c.description %></p>
+      <dl class="detail-grid">
+        <div><dt>Complaint ID</dt><dd><%= c.complaintId %></dd></div>
+        <div><dt>Category</dt><dd><%= c.category.name %></dd></div>
+        <div><dt>Submitted</dt><dd><%= formatDateTime(c.createdAt) %></dd></div>
+        <div><dt>Last updated</dt><dd><%= formatDateTime(c.updatedAt) %></dd></div>
+        <div><dt>Expected resolution</dt><dd><%= formatDate(c.expectedResolutionDate) %></dd></div>
+        <div><dt>Assigned staff</dt><dd><%= c.assignedStaff ? c.assignedStaff.name : 'Not yet assigned' %></dd></div>
+        <div><dt>Upvotes</dt><dd><%= c.voteCount %></dd></div>
+        <% if (role !== 'citizen' && c.user) { %><div><dt>Reported by</dt><dd><%= c.user.name %><br><small><%= c.user.email %><%= c.user.phone ? ' · ' + c.user.phone : '' %></small></dd></div><% } %>
+        <% if (c.resolvedAt) { %><div><dt>Resolved</dt><dd><%= formatDateTime(c.resolvedAt) %></dd></div><% } %>
+      </dl>
+      <% if (c.rejectionReason) { %><div class="alert alert-danger mb-0"><strong>Rejection reason:</strong> <%= c.rejectionReason %></div><% } %>
+      <% if (withdrawn) { %><div class="alert alert-secondary mb-0">Withdrawn on <%= formatDateTime(c.withdrawal.withdrawnAt) %>.<%= c.withdrawal.reason ? ' Reason: ' + c.withdrawal.reason : '' %></div><% } %>
+    </div></div>
+
+    <div class="card mb-3"><div class="card-header">Photographs</div><div class="card-body photo-grid">
+      <% if (!c.images.length) { %><span class="text-muted">No photographs were attached.</span><% } %>
+      <% c.images.forEach((img, i) => { %><a href="/media/<%= c._id %>/<%= img %>" target="_blank" rel="noopener"><img src="/media/<%= c._id %>/<%= img %>" alt="Complaint photograph <%= i + 1 %>"></a><% }) %>
+    </div></div>
+
+    <% if (c.status === 'Resolved') { %>
+      <div class="card mb-3 border-success"><div class="card-header text-success"><i class="fa-solid fa-circle-check me-1"></i>Resolution</div><div class="card-body">
+        <p class="pre-line"><%= c.resolutionNotes %></p>
+        <div class="photo-grid">
+          <% c.resolutionEvidence.forEach((img, i) => { %><a href="/media/<%= c._id %>/<%= img %>" target="_blank" rel="noopener"><img src="/media/<%= c._id %>/<%= img %>" alt="Resolution photograph <%= i + 1 %>"></a><% }) %>
+        </div>
+      </div></div>
+    <% } %>
+
+    <div class="card"><div class="card-header">History and remarks</div><div class="card-body">
+      <ol class="timeline">
+        <% history.forEach((h) => { %>
+          <li>
+            <% if (h.previousStatus !== h.newStatus) { %>
+              <% if (h.previousStatus) { %><span class="small text-muted"><%= h.previousStatus %> →</span><% } %>
+              <span class="badge-status <%= statusClass(h.newStatus) %>"><%= h.newStatus %></span>
+            <% } else { %><span class="badge text-bg-light border">Update</span><% } %>
+            <div><%= h.remarks || 'Status changed.' %></div>
+            <small class="text-muted"><%= formatDateTime(h.timestamp) %> · <%= h.updatedBy ? `${h.updatedBy.name} (${h.updatedBy.role})` : 'System' %></small>
+          </li>
+        <% }) %>
+      </ol>
+    </div></div>
+  </div>
+
+  <div class="col-xl-4">
+    <% if (role === 'citizen' && !withdrawn && ['Submitted', 'Under Review'].includes(c.status)) { %>
+      <div class="card mb-3"><div class="card-header">Your options</div><div class="card-body">
+        <% if (c.status === 'Submitted') { %><a class="btn btn-primary w-100 mb-3" href="<%= base %>/edit"><i class="fa-solid fa-pen me-1"></i>Edit complaint</a><% } %>
+        <form action="<%= base %>/withdraw" method="post" data-confirm="Withdraw this complaint? This cannot be undone.">
+          <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+          <label class="form-label" for="w-reason">Reason for withdrawing (optional)</label>
+          <input class="form-control mb-2" id="w-reason" name="reason" maxlength="300">
+          <button class="btn btn-outline-danger w-100" type="submit"><i class="fa-solid fa-trash-can me-1"></i>Withdraw complaint</button>
+        </form>
+      </div></div>
+    <% } %>
+
+    <% if (role !== 'citizen' && open) { %>
+      <div class="card mb-3"><div class="card-header">Actions</div><div class="card-body">
+        <% if (role === 'admin' && c.status === 'Submitted') { %>
+          <form action="<%= base %>/status" method="post" enctype="multipart/form-data" class="mb-3">
+            <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+            <input type="hidden" name="status" value="Under Review">
+            <button class="btn btn-primary w-100" type="submit"><i class="fa-solid fa-magnifying-glass me-1"></i>Start review</button>
+          </form>
+        <% } %>
+
+        <% if (role === 'admin' && c.status !== 'Submitted') { %>
+          <form action="<%= base %>/assign" method="post" class="mb-3">
+            <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+            <label class="form-label" for="staffId"><%= c.assignedStaff ? 'Reassign to' : 'Assign to' %></label>
+            <select class="form-select mb-2" id="staffId" name="staffId" required>
+              <option value="">Choose staff…</option>
+              <% staffList.forEach((s) => { if (!c.assignedStaff || String(c.assignedStaff._id) !== String(s._id)) { %>
+                <option value="<%= s._id %>"><%= s.name %> (<%= s.pending %> pending)</option>
+              <% } }) %>
+            </select>
+            <input class="form-control mb-2" name="remarks" maxlength="500" placeholder="Instructions (optional)" aria-label="Assignment instructions">
+            <button class="btn btn-primary w-100" type="submit"><i class="fa-solid fa-user-check me-1"></i><%= c.assignedStaff ? 'Reassign' : 'Assign' %></button>
+          </form>
+        <% } %>
+
+        <% if (nextStatus) { %>
+          <form action="<%= base %>/status" method="post" enctype="multipart/form-data" class="mb-3 border-top pt-3"
+            <% if (nextStatus === 'Resolved') { %>data-confirm="Mark this complaint as Resolved? It cannot be reopened."<% } %>>
+            <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+            <input type="hidden" name="status" value="<%= nextStatus %>">
+            <label class="form-label" for="s-remarks"><%= nextStatus === 'Resolved' ? 'Resolution notes' : 'Remarks (optional)' %></label>
+            <textarea class="form-control mb-2" id="s-remarks" name="remarks" rows="3" maxlength="1500" <%= nextStatus === 'Resolved' ? 'required minlength=10' : '' %>></textarea>
+            <% if (nextStatus === 'Resolved') { %>
+              <label class="form-label" for="evidence">Resolution photographs (up to 3)</label>
+              <input class="form-control mb-2" type="file" id="evidence" name="evidence" accept="image/jpeg,image/png,image/webp" multiple>
+            <% } %>
+            <button class="btn btn-<%= nextStatus === 'Resolved' ? 'success' : 'primary' %> w-100" type="submit">
+              <%= nextStatus === 'Resolved' ? 'Mark as Resolved' : 'Start work (In Progress)' %>
+            </button>
+          </form>
+        <% } %>
+
+        <form action="<%= base %>/remarks" method="post" class="border-top pt-3">
+          <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+          <label class="form-label" for="r-remarks">Progress remark (visible to the citizen)</label>
+          <textarea class="form-control mb-2" id="r-remarks" name="remarks" rows="2" required minlength="3" maxlength="1000"></textarea>
+          <button class="btn btn-outline-primary w-100" type="submit"><i class="fa-solid fa-comment me-1"></i>Add remark</button>
+        </form>
+
+        <% if (role === 'admin') { %>
+          <form action="<%= base %>/urgency" method="post" class="border-top pt-3 mt-3">
+            <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+            <label class="form-label" for="urgency">Urgency</label>
+            <div class="input-group">
+              <select class="form-select" id="urgency" name="urgency"><% URGENCIES.forEach((u) => { %><option <%= c.urgency === u ? 'selected' : '' %>><%= u %></option><% }) %></select>
+              <button class="btn btn-outline-primary" type="submit">Update</button>
+            </div>
+          </form>
+          <form action="<%= base %>/reject" method="post" class="border-top pt-3 mt-3" data-confirm="Reject this complaint? This cannot be undone.">
+            <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+            <label class="form-label" for="reason">Rejection reason</label>
+            <textarea class="form-control mb-2" id="reason" name="reason" rows="2" required minlength="10" maxlength="500"></textarea>
+            <button class="btn btn-outline-danger w-100" type="submit"><i class="fa-solid fa-ban me-1"></i>Reject complaint</button>
+          </form>
+        <% } %>
+      </div></div>
+    <% } %>
+
+    <div class="card mb-3"><div class="card-header">Location</div><div class="card-body">
+      <div class="map" data-map="point" data-lat="<%= c.latitude %>" data-lng="<%= c.longitude %>"></div>
+      <p class="mt-2 mb-1"><%= c.address %><br><small class="text-muted"><%= c.area %> · <%= c.latitude.toFixed(5) %>, <%= c.longitude.toFixed(5) %></small></p>
+      <a href="https://www.openstreetmap.org/?mlat=<%= c.latitude %>&mlon=<%= c.longitude %>#map=18/<%= c.latitude %>/<%= c.longitude %>" target="_blank" rel="noopener"><i class="fa-solid fa-arrow-up-right-from-square me-1"></i>Open in OpenStreetMap</a>
+    </div></div>
+    <% if (role !== 'staff') { %>
+      <%- include('../partials/nearby', { nearby, linkBase: role === 'admin' ? '/admin/complaints/' : '/complaints/' }) %>
+    <% } %>
+  </div>
+</div>

@@ -1,0 +1,78 @@
+<%
+  const c = complaint || {};
+  const value = (name) => (old[name] !== undefined ? old[name] : (c[name] ?? ''));
+  const action = complaint ? `/citizen/complaints/${c._id}` : '/citizen/complaints';
+  const selectedCategory = String(value('category'));
+%>
+<%- include('../partials/form-errors') %>
+<% if (formErrors.length) { %><div class="alert alert-info">For security, please select your photographs again.</div><% } %>
+<form action="<%= action %>" method="post" enctype="multipart/form-data" id="complaint-form">
+  <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+  <div class="row g-3">
+    <div class="col-xl-5">
+      <div class="card h-100"><div class="card-header">1. Describe the problem</div><div class="card-body">
+        <div class="mb-3"><label class="form-label" for="title">Title</label>
+          <input class="form-control" id="title" name="title" value="<%= value('title') %>" required minlength="5" maxlength="120" placeholder="e.g. Deep pothole outside the bus stop"></div>
+        <div class="mb-3"><label class="form-label" for="description">Description</label>
+          <textarea class="form-control" id="description" name="description" rows="5" required minlength="10" maxlength="2000" placeholder="What is wrong, since when, and who is affected?"><%= value('description') %></textarea></div>
+        <div class="row g-3">
+          <div class="col-sm-7"><label class="form-label" for="category">Category</label>
+            <select class="form-select" id="category" name="category" required>
+              <option value="">Choose…</option>
+              <% categories.forEach((cat) => { if (cat.isActive || String(cat._id) === selectedCategory) { %>
+                <option value="<%= cat._id %>" <%= String(cat._id) === selectedCategory ? 'selected' : '' %>><%= cat.name %></option>
+              <% } }) %>
+            </select></div>
+          <div class="col-sm-5"><label class="form-label" for="urgency">Urgency</label>
+            <select class="form-select" id="urgency" name="urgency" required>
+              <% URGENCIES.forEach((u) => { %><option <%= (value('urgency') || 'Medium') === u ? 'selected' : '' %>><%= u %></option><% }) %>
+            </select></div>
+        </div>
+        <div class="form-text">Target resolution: Critical 3 days, High 7 days, Medium and Low 14 days.</div>
+
+        <div class="mt-3">
+          <label class="form-label" for="images">Photographs <span class="text-muted">(up to 3, JPEG/PNG/WEBP, 5 MB each)</span></label>
+          <% if (c.images && c.images.length) { %>
+            <div class="d-flex flex-wrap gap-2 mb-2">
+              <% c.images.forEach((img, i) => { %>
+                <label class="existing-photo">
+                  <img src="/media/<%= c._id %>/<%= img %>" alt="Current photograph <%= i + 1 %>">
+                  <span><input type="checkbox" name="removeImages" value="<%= img %>"> Remove</span>
+                </label>
+              <% }) %>
+            </div>
+          <% } %>
+          <input class="form-control" type="file" id="images" name="images" accept="image/jpeg,image/png,image/webp" multiple data-max="3" data-existing="<%= (c.images || []).length %>">
+          <div class="text-danger small mt-1" id="image-error" role="alert"></div>
+          <div class="d-flex flex-wrap gap-2 mt-2" id="image-preview"></div>
+        </div>
+      </div></div>
+    </div>
+    <div class="col-xl-7">
+      <div class="card h-100"><div class="card-header">2. Mark the location</div><div class="card-body">
+        <div class="input-group mb-2">
+          <input class="form-control" type="search" id="place-search" placeholder="Search for a street or landmark" aria-label="Search for a location">
+          <button class="btn btn-outline-primary" type="button" id="place-search-btn"><i class="fa-solid fa-magnifying-glass me-1"></i>Search</button>
+          <button class="btn btn-outline-primary" type="button" id="locate-btn"><i class="fa-solid fa-location-crosshairs me-1"></i><span class="d-none d-sm-inline">My location</span></button>
+        </div>
+        <div class="list-group mb-2" id="search-results"></div>
+        <div class="small text-muted mb-2" id="map-message" role="status">Click the map to place the marker; drag it to adjust.</div>
+        <div id="picker-map" class="map map-lg" data-lat="<%= value('latitude') %>" data-lng="<%= value('longitude') %>" data-default-lat="<%= mapDefaults.lat %>" data-default-lng="<%= mapDefaults.lng %>"></div>
+        <div class="row g-2 mt-1">
+          <div class="col-sm-6"><label class="form-label" for="latitude">Latitude</label>
+            <input class="form-control" id="latitude" name="latitude" value="<%= value('latitude') %>" required inputmode="decimal"></div>
+          <div class="col-sm-6"><label class="form-label" for="longitude">Longitude</label>
+            <input class="form-control" id="longitude" name="longitude" value="<%= value('longitude') %>" required inputmode="decimal"></div>
+          <div class="col-sm-8"><label class="form-label" for="address">Location / address</label>
+            <input class="form-control" id="address" name="address" value="<%= value('address') %>" required minlength="5" maxlength="250"></div>
+          <div class="col-sm-4"><label class="form-label" for="area">Area / locality</label>
+            <input class="form-control" id="area" name="area" value="<%= value('area') %>" required minlength="2" maxlength="80" placeholder="e.g. Kothrud"></div>
+        </div>
+      </div></div>
+    </div>
+  </div>
+  <div class="d-flex justify-content-end gap-2 mt-3">
+    <a class="btn btn-outline-secondary" href="<%= complaint ? '/citizen/complaints/' + c._id : '/citizen/dashboard' %>">Cancel</a>
+    <button class="btn btn-primary" type="submit"><i class="fa-solid fa-paper-plane me-1"></i><%= complaint ? 'Save changes' : 'Submit complaint' %></button>
+  </div>
+</form>

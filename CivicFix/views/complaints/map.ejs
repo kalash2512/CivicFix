@@ -1,0 +1,9 @@
+<% if (locals.categories) { %><%- include('../partials/filters', { action: '/admin/map', categories, hideSort: true }) %><% } %>
+<div class="card"><div class="card-body p-2">
+  <div class="map map-xl" data-map="markers" data-source="markers" data-link="<%= linkBase %>" data-default-lat="<%= mapDefaults.lat %>" data-default-lng="<%= mapDefaults.lng %>"></div>
+  <script type="application/json" id="markers"><%- json(markers) %></script>
+</div></div>
+<div class="d-flex flex-wrap gap-3 mt-2 small">
+  <span><%= markers.length %> complaint<%= markers.length === 1 ? '' : 's' %> shown.</span>
+  <% STATUSES.forEach((s) => { %><span><span class="badge-status <%= statusClass(s) %>"><%= s %></span></span><% }) %>
+</div>

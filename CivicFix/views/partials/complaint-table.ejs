@@ -1,0 +1,31 @@
+<% if (!items.length) { %>
+  <%- include('empty', { icon: 'inbox', text: locals.emptyText || 'No complaints to show.' }) %>
+<% } else { %>
+  <div class="table-responsive">
+    <table class="table table-hover align-middle mb-0">
+      <thead><tr>
+        <th>Complaint</th><th>Category</th><th>Urgency</th><th>Status</th>
+        <% if (locals.showStaff) { %><th>Assigned to</th><% } %>
+        <th>Due</th><th class="text-end">Action</th>
+      </tr></thead>
+      <tbody>
+        <% items.forEach((c) => { %>
+          <tr class="<%= overdueMs(c) ? 'row-overdue' : '' %>">
+            <td>
+              <a class="fw-semibold" href="<%= linkBase %><%= c._id %>"><%= c.title %></a>
+              <div class="small text-muted"><%= c.complaintId %> · <%= c.area %> · <%= formatDate(c.createdAt) %>
+                <% if (locals.showDuplicate && c.duplicate && c.duplicate.isFlagged) { %><span class="badge text-bg-warning ms-1">Possible duplicate</span><% } %>
+              </div>
+            </td>
+            <td><%= c.category ? c.category.name : '—' %></td>
+            <td><span class="badge-urgency <%= urgencyClass(c.urgency) %>"><%= c.urgency %></span></td>
+            <td><%- include('badges', { c }) %></td>
+            <% if (locals.showStaff) { %><td><%= c.assignedStaff ? c.assignedStaff.name : '—' %></td><% } %>
+            <td class="text-nowrap"><%= formatDate(c.expectedResolutionDate) %></td>
+            <td class="text-end"><a class="btn btn-sm btn-outline-primary" href="<%= linkBase %><%= c._id %>"><i class="fa-solid fa-eye me-1"></i>View</a></td>
+          </tr>
+        <% }) %>
+      </tbody>
+    </table>
+  </div>
+<% } %>

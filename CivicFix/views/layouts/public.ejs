@@ -1,0 +1,35 @@
+<!doctype html>
+<html lang="en">
+<head><%- include('../partials/head') %></head>
+<body class="public-body">
+<nav class="navbar navbar-expand-md navbar-dark public-nav sticky-top">
+  <div class="container">
+    <a class="navbar-brand d-flex align-items-center gap-2" href="/"><img src="/images/logo.svg" alt="" width="32" height="32">CivicFix</a>
+    <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#publicMenu" aria-controls="publicMenu" aria-label="Toggle menu"><span class="navbar-toggler-icon"></span></button>
+    <div class="collapse navbar-collapse" id="publicMenu">
+      <ul class="navbar-nav me-auto">
+        <li class="nav-item"><a class="nav-link" href="/#how">How it works</a></li>
+        <li class="nav-item"><a class="nav-link" href="/#features">Features</a></li>
+        <li class="nav-item"><a class="nav-link" href="/#benefits">Benefits</a></li>
+      </ul>
+      <div class="d-flex gap-2 py-2 py-md-0">
+        <% if (currentUser) { %>
+          <a class="btn btn-light" href="<%= homeFor(currentUser) %>">Go to dashboard</a>
+        <% } else { %>
+          <a class="btn btn-outline-light" href="/auth/login">Log in</a>
+          <a class="btn btn-secondary-accent" href="/auth/register">Register</a>
+        <% } %>
+      </div>
+    </div>
+  </div>
+</nav>
+<main class="<%= locals.fullWidth ? '' : 'container py-5' %>"><%- body %></main>
+<footer class="public-footer">
+  <div class="container d-flex flex-column flex-md-row justify-content-between gap-3">
+    <div><strong><i class="fa-solid fa-city me-2"></i>CivicFix</strong><div class="small">Smart Public Issue Reporting and Resolution Platform</div></div>
+    <div class="small">MCA Final-Year Major Project · Map data © OpenStreetMap contributors</div>
+  </div>
+</footer>
+<%- include('../partials/foot') %>
+</body>
+</html>

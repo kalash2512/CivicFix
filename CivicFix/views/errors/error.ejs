@@ -1,0 +1,7 @@
+<div class="error-page">
+  <div class="error-code"><%= status %></div>
+  <h1 class="h3"><%= status === 404 ? 'Page not found' : status === 403 ? 'Access denied' : status >= 500 ? 'Server error' : 'Request could not be completed' %></h1>
+  <p class="text-muted"><%= message %></p>
+  <a class="btn btn-primary" href="<%= currentUser ? homeFor(currentUser) : '/' %>"><i class="fa-solid fa-house me-1"></i>Back to <%= currentUser ? 'dashboard' : 'home' %></a>
+  <% if (stack) { %><pre class="text-start small mt-4 p-3 bg-light border rounded"><%= stack %></pre><% } %>
+</div>

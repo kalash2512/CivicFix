@@ -1,0 +1,3 @@
+<%- include('../partials/filters', { action: '/staff/complaints', categories, view, hideStatus: Boolean(view), defaultSort: defaultSortLabel }) %>
+<div class="card"><%- include('../partials/complaint-table', { items, linkBase: '/staff/complaints/', emptyText: 'No assignments match.' }) %></div>
+<%- include('../partials/pagination') %>

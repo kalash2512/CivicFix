@@ -1,0 +1,6 @@
+<% if (formErrors.length) { %>
+  <div class="alert alert-danger" role="alert">
+    <strong><i class="fa-solid fa-circle-exclamation me-1"></i>Please correct the following:</strong>
+    <ul class="mb-0 mt-1"><% formErrors.forEach((e) => { %><li><%= e.message %></li><% }) %></ul>
+  </div>
+<% } %>

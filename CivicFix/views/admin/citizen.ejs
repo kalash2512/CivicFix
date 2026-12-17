@@ -1,0 +1,11 @@
+<div class="card mb-3"><div class="card-body">
+  <dl class="detail-grid mb-0">
+    <div><dt>Email</dt><dd><%= citizen.email %></dd></div>
+    <div><dt>Phone</dt><dd><%= citizen.phone || '—' %></dd></div>
+    <div><dt>Address</dt><dd><%= citizen.address || '—' %></dd></div>
+    <div><dt>Account</dt><dd><%= citizen.isActive ? 'Active' : 'Inactive' %>, joined <%= formatDate(citizen.createdAt) %></dd></div>
+    <div><dt>Complaints</dt><dd><%= status.total %> total · <%= status.pending %> pending · <%= status.counts.Resolved %> resolved</dd></div>
+  </dl>
+</div></div>
+<div class="card"><div class="card-header">Latest complaints</div><%- include('../partials/complaint-table', { items: recent, linkBase: '/admin/complaints/', showStaff: true }) %></div>
+<a class="btn btn-outline-secondary mt-3" href="/admin/citizens"><i class="fa-solid fa-arrow-left me-1"></i>Back to citizens</a>

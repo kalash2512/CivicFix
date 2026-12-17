@@ -1,0 +1,16 @@
+<% const value = (n) => (old[n] !== undefined ? old[n] : (staff ? staff[n] : '')); %>
+<%- include('../partials/form-errors') %>
+<div class="card form-narrow"><div class="card-body">
+  <form action="<%= staff ? '/admin/staff/' + staff._id : '/admin/staff' %>" method="post">
+    <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+    <div class="row g-3">
+      <div class="col-md-6"><label class="form-label" for="name">Full name</label><input class="form-control" id="name" name="name" value="<%= value('name') %>" required></div>
+      <div class="col-md-6"><label class="form-label" for="email">Email</label><input class="form-control" type="email" id="email" name="email" value="<%= value('email') %>" required></div>
+      <div class="col-md-6"><label class="form-label" for="phone">Phone</label><input class="form-control" id="phone" name="phone" value="<%= value('phone') %>"></div>
+      <div class="col-md-6"><label class="form-label" for="password"><%= staff ? 'New password (leave blank to keep)' : 'Temporary password' %></label>
+        <input class="form-control" type="password" id="password" name="password" <%= staff ? '' : 'required' %> minlength="8" autocomplete="new-password"></div>
+      <div class="col-12"><label class="form-label" for="address">Address / depot</label><input class="form-control" id="address" name="address" value="<%= value('address') %>"></div>
+    </div>
+    <div class="mt-3 d-flex gap-2"><button class="btn btn-primary" type="submit"><%= staff ? 'Save changes' : 'Create account' %></button><a class="btn btn-outline-secondary" href="/admin/staff">Cancel</a></div>
+  </form>
+</div></div>

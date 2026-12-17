@@ -1,0 +1,10 @@
+<div class="d-flex flex-wrap justify-content-between gap-2 mb-3">
+  <div class="btn-group">
+    <a class="btn btn-<%= query.withdrawn === '1' ? 'outline-' : '' %>primary" href="/admin/complaints">Active</a>
+    <a class="btn btn-<%= query.withdrawn === '1' ? '' : 'outline-' %>primary" href="/admin/complaints?withdrawn=1">Withdrawn</a>
+  </div>
+  <a class="btn btn-success" href="/admin/complaints/export.csv<%= exportQuery ? '?' + exportQuery : '' %>"><i class="fa-solid fa-file-csv me-1"></i>Export CSV</a>
+</div>
+<%- include('../partials/filters', { action: '/admin/complaints', categories }) %>
+<div class="card"><%- include('../partials/complaint-table', { items, linkBase: '/admin/complaints/', showStaff: true, showDuplicate: true, emptyText: 'No complaints match.' }) %></div>
+<%- include('../partials/pagination') %>

@@ -1,0 +1,27 @@
+<div class="d-flex justify-content-end mb-3"><a class="btn btn-primary" href="/admin/staff/new"><i class="fa-solid fa-user-plus me-1"></i>Add staff member</a></div>
+<%- include('../partials/user-search', { action: '/admin/staff' }) %>
+<div class="card">
+  <% if (!items.length) { %><%- include('../partials/empty', { icon: 'user-shield', text: 'No staff found.' }) %><% } else { %>
+  <div class="table-responsive"><table class="table table-hover align-middle mb-0">
+    <thead><tr><th>Name</th><th>Contact</th><th>Workload</th><th>State</th><th class="text-end">Actions</th></tr></thead>
+    <tbody>
+      <% items.forEach((u) => { %>
+        <tr>
+          <td><%= u.name %></td>
+          <td><%= u.email %><div class="small text-muted"><%= u.phone %></div></td>
+          <td><%= u.openComplaints %> open <span class="small text-muted">of <%= u.totalComplaints %></span></td>
+          <td><span class="badge text-bg-<%= u.isActive ? 'success' : 'secondary' %>"><%= u.isActive ? 'Active' : 'Inactive' %></span></td>
+          <td class="text-end text-nowrap">
+            <a class="btn btn-sm btn-outline-primary" href="/admin/staff/<%= u._id %>/edit">Edit</a>
+            <form class="d-inline" action="/admin/staff/<%= u._id %>/toggle" method="post" data-confirm="<%= u.isActive ? 'Deactivate' : 'Activate' %> this account?">
+              <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+              <button class="btn btn-sm btn-outline-<%= u.isActive ? 'danger' : 'success' %>" type="submit"><%= u.isActive ? 'Deactivate' : 'Activate' %></button>
+            </form>
+          </td>
+        </tr>
+      <% }) %>
+    </tbody>
+  </table></div>
+  <% } %>
+</div>
+<%- include('../partials/pagination') %>

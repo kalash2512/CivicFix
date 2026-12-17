@@ -1,0 +1,18 @@
+<% if (!staff.length) { %>
+  <%- include('empty', { icon: 'user-shield', text: 'No staff accounts yet.', href: '/admin/staff/new', label: 'Add staff' }) %>
+<% } else { %>
+  <div class="table-responsive"><table class="table table-hover align-middle mb-0">
+    <thead><tr><th>Staff member</th><th>Total</th><th>Not started</th><th>In progress</th><th>Resolved</th><th>Overdue</th><th>On time</th><th>Avg. days</th></tr></thead>
+    <tbody>
+      <% staff.forEach((s) => { %>
+        <tr>
+          <td><%= s.name %> <% if (!s.isActive) { %><span class="badge text-bg-secondary">Inactive</span><% } %></td>
+          <td><%= s.total %></td><td><%= s.assigned %></td><td><%= s.inProgress %></td><td><%= s.resolved %></td>
+          <td class="<%= s.overdue ? 'text-danger fw-semibold' : '' %>"><%= s.overdue %></td>
+          <td><%= s.onTimeRate === null ? '—' : s.onTimeRate + '%' %></td>
+          <td><%= s.averageDays === null ? '—' : s.averageDays %></td>
+        </tr>
+      <% }) %>
+    </tbody>
+  </table></div>
+<% } %>

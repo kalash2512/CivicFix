@@ -1,0 +1,41 @@
+<div class="d-flex flex-wrap justify-content-between gap-2 mb-3">
+  <div class="btn-group">
+    <a class="btn btn-<%= unreadOnly ? 'outline-' : '' %>primary" href="/notifications">All</a>
+    <a class="btn btn-<%= unreadOnly ? '' : 'outline-' %>primary" href="/notifications?filter=unread">Unread</a>
+  </div>
+  <% if (unread) { %>
+    <form action="/notifications/read-all" method="post">
+      <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+      <button class="btn btn-outline-secondary" type="submit"><i class="fa-solid fa-check-double me-1"></i>Mark all as read</button>
+    </form>
+  <% } %>
+</div>
+<div class="card">
+  <% if (!items.length) { %>
+    <%- include('partials/empty', { icon: 'bell-slash', text: unreadOnly ? 'No unread notifications.' : 'You have no notifications yet.' }) %>
+  <% } else { %>
+    <ul class="list-group list-group-flush">
+      <% items.forEach((n) => { %>
+        <li class="list-group-item d-flex flex-wrap align-items-center gap-2 <%= n.isRead ? '' : 'notif-unread' %>">
+          <div class="me-auto">
+            <div class="<%= n.isRead ? '' : 'fw-semibold' %>"><%= n.message %></div>
+            <small class="text-muted"><%= formatDateTime(n.createdAt) %> · <%= n.type %></small>
+          </div>
+          <% if (n.complaint) { %>
+            <form action="/notifications/<%= n._id %>/open" method="post">
+              <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+              <button class="btn btn-sm btn-outline-primary" type="submit">Open complaint</button>
+            </form>
+          <% } %>
+          <% if (!n.isRead) { %>
+            <form action="/notifications/<%= n._id %>/read" method="post">
+              <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+              <button class="btn btn-sm btn-light" type="submit">Mark as read</button>
+            </form>
+          <% } %>
+        </li>
+      <% }) %>
+    </ul>
+  <% } %>
+</div>
+<%- include('partials/pagination') %>

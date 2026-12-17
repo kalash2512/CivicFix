@@ -1,0 +1,51 @@
+<%
+  const statusOptions = locals.extraStatus ? [...STATUSES, extraStatus] : STATUSES;
+%>
+<form class="card card-body filter-bar mb-3" method="get" action="<%= action %>">
+  <% if (locals.view) { %><input type="hidden" name="view" value="<%= view %>"><% } %>
+  <div class="row g-2 align-items-end">
+    <div class="col-12 col-md-3">
+      <label class="form-label" for="f-q">Search</label>
+      <input class="form-control" id="f-q" name="q" value="<%= query.q || '' %>" placeholder="Complaint ID, title or area">
+    </div>
+    <% if (locals.categories) { %>
+      <div class="col-6 col-md-2">
+        <label class="form-label" for="f-category">Category</label>
+        <select class="form-select" id="f-category" name="category">
+          <option value="">All</option>
+          <% categories.forEach((c) => { %><option value="<%= c._id %>" <%= query.category === String(c._id) ? 'selected' : '' %>><%= c.name %></option><% }) %>
+        </select>
+      </div>
+    <% } %>
+    <% if (!locals.hideStatus) { %>
+      <div class="col-6 col-md-2">
+        <label class="form-label" for="f-status">Status</label>
+        <select class="form-select" id="f-status" name="status">
+          <option value="">All</option>
+          <% statusOptions.forEach((s) => { %><option <%= query.status === s ? 'selected' : '' %>><%= s %></option><% }) %>
+        </select>
+      </div>
+    <% } %>
+    <div class="col-6 col-md-2">
+      <label class="form-label" for="f-urgency">Urgency</label>
+      <select class="form-select" id="f-urgency" name="urgency">
+        <option value="">All</option>
+        <% URGENCIES.forEach((u) => { %><option <%= query.urgency === u ? 'selected' : '' %>><%= u %></option><% }) %>
+      </select>
+    </div>
+    <% if (!locals.hideSort) { %>
+      <div class="col-6 col-md-2">
+        <label class="form-label" for="f-sort">Sort by</label>
+        <select class="form-select" id="f-sort" name="sort">
+          <% [['', locals.defaultSort || 'Newest'], ['oldest', 'Oldest'], ['votes', 'Most upvoted'], ['deadline', 'Deadline']].forEach(([v, l]) => { %>
+            <option value="<%= v %>" <%= (query.sort || '') === v ? 'selected' : '' %>><%= l %></option>
+          <% }) %>
+        </select>
+      </div>
+    <% } %>
+    <div class="col-12 col-md-auto d-flex gap-2">
+      <button class="btn btn-primary" type="submit"><i class="fa-solid fa-filter me-1"></i>Apply</button>
+      <a class="btn btn-outline-secondary" href="<%= action %><%= locals.view ? '?view=' + view : '' %>">Reset</a>
+    </div>
+  </div>
+</form>

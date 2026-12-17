@@ -1,0 +1,52 @@
+<div class="welcome-banner">
+  <div><h2>Welcome, <%= currentUser.name.split(' ')[0] %></h2><p class="mb-0">Report a civic problem and follow it until it is fixed.</p></div>
+  <a class="btn btn-light btn-lg" href="/citizen/complaints/new"><i class="fa-solid fa-circle-plus me-2"></i>Submit New Complaint</a>
+</div>
+<div class="row g-3 mb-3">
+  <div class="col-6 col-lg-3"><%- include('../partials/stat', { tone: 'primary', icon: 'file-lines', value: status.total, label: 'Total submitted', href: '/citizen/complaints' }) %></div>
+  <div class="col-6 col-lg-3"><%- include('../partials/stat', { tone: 'warning', icon: 'hourglass-half', value: status.pending, label: 'Pending' }) %></div>
+  <div class="col-6 col-lg-3"><%- include('../partials/stat', { tone: 'success', icon: 'circle-check', value: status.counts.Resolved, label: 'Resolved', href: '/citizen/complaints?status=Resolved' }) %></div>
+  <div class="col-6 col-lg-3"><%- include('../partials/stat', { tone: 'danger', icon: 'ban', value: status.counts.Rejected, label: 'Rejected', href: '/citizen/complaints?status=Rejected' }) %></div>
+</div>
+<div class="row g-3">
+  <div class="col-xl-8">
+    <div class="card mb-3">
+      <div class="card-header d-flex justify-content-between"><span>My complaints · recent activity</span><a href="/citizen/complaints">View all</a></div>
+      <%- include('../partials/complaint-table', { items: recent, linkBase: '/citizen/complaints/', emptyText: 'You have not submitted a complaint yet.' }) %>
+    </div>
+    <div class="card">
+      <div class="card-header">Complaint tracking</div>
+      <div class="card-body">
+        <% if (!recent.length) { %><%- include('../partials/empty', { icon: 'route', text: 'Progress of your complaints will appear here.' }) %><% } %>
+        <% recent.slice(0, 3).forEach((c) => { const steps = ['Submitted', 'Under Review', 'Assigned', 'In Progress', 'Resolved']; const at = steps.indexOf(c.status); %>
+          <div class="mb-3">
+            <a class="fw-semibold" href="/citizen/complaints/<%= c._id %>"><%= c.title %></a>
+            <% if (at < 0) { %><div><span class="badge-status <%= statusClass(c.status) %>"><%= c.status %></span></div><% } else { %>
+              <ol class="tracker"><% steps.forEach((s, i) => { %><li class="<%= i <= at ? 'done' : '' %>"><%= s %></li><% }) %></ol>
+            <% } %>
+          </div>
+        <% }) %>
+      </div>
+    </div>
+  </div>
+  <div class="col-xl-4">
+    <div class="card mb-3">
+      <div class="card-header">My complaints by status</div>
+      <div class="card-body">
+        <% if (status.total) { %>
+          <div class="chart-box"><canvas data-chart="status" aria-label="Chart of my complaints by status" role="img"></canvas></div>
+          <script type="application/json" id="chart-data"><%- json({ status: { type: 'doughnut', labels: STATUSES, data: STATUSES.map((s) => status.counts[s]) } }) %></script>
+        <% } else { %><%- include('../partials/empty', { icon: 'chart-pie', text: 'No data yet.' }) %><% } %>
+      </div>
+    </div>
+    <div class="card">
+      <div class="card-header d-flex justify-content-between"><span>Notifications</span><a href="/notifications">All</a></div>
+      <ul class="list-group list-group-flush">
+        <% if (!notifications.length) { %><li class="list-group-item text-muted">No notifications yet.</li><% } %>
+        <% notifications.forEach((n) => { %>
+          <li class="list-group-item <%= n.isRead ? '' : 'notif-unread' %>"><div class="small"><%= n.message %></div><small class="text-muted"><%= formatDateTime(n.createdAt) %></small></li>
+        <% }) %>
+      </ul>
+    </div>
+  </div>
+</div>

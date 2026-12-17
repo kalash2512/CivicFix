@@ -1,0 +1,4 @@
+<div class="d-flex justify-content-end mb-3"><a class="btn btn-primary" href="/citizen/complaints/new"><i class="fa-solid fa-circle-plus me-1"></i>Submit New Complaint</a></div>
+<%- include('../partials/filters', { action: '/citizen/complaints', categories, extraStatus: 'Withdrawn' }) %>
+<div class="card"><%- include('../partials/complaint-table', { items, linkBase: '/citizen/complaints/', showStaff: true, emptyText: 'No complaints match.' }) %></div>
+<%- include('../partials/pagination') %>
